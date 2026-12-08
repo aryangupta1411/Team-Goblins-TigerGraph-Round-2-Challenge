@@ -99,6 +99,15 @@
         "8547"
       ],
       "port": 8547
+    },
+    {
+      "name": "ui-quiet",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "NOTIFY_ENABLED=0 exec uv run streamlit run ui/app.py --server.headless true --server.port 8501"
+      ],
+      "port": 8501
     }
   ]
 }

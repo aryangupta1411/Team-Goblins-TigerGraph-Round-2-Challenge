@@ -545,6 +545,7 @@ def _case_order(case_id: str) -> tuple[str, str]:
 SUBMITTED = {"submitted": ("HHF-", "final"), "submitted-r1": ("HHG-", "round1")}
 ROUND_LABELS = {"final": "Final Round", "round1": "Round 1", "mixed": "Mixed rounds"}
 LOCK_FILE = ".bench.lock"
+FOLLOW_KEY = "_follow_run"  # (run_id, first case) the Run console set at launch; context_bar switches the Source to it
 
 
 @dataclass
@@ -2987,6 +2988,13 @@ def context_bar(page_key: str) -> Ctx:
     source_id = case_id = None
     with st.container(border=True, horizontal=True, vertical_alignment="center", key="ctxbar"):
         if srcs:
+            follow = st.session_state.get(FOLLOW_KEY)
+            if isinstance(follow, tuple) and follow[0] in by_id:  # a run the Run console just started, once its folder is listed
+                st.session_state.pop(FOLLOW_KEY)
+                st.session_state["run"] = follow[0]
+                if follow[1]:  # through the URL and the mirror, as a link would; the Case picker seeds itself from them
+                    st.session_state["case_id"] = follow[1]
+                    st.query_params["case"] = follow[1]
             bad = _seed("run", list(by_id), "_run_qp", "run_id", default_source)
             invalid += [f"run={bad}"] if bad else []
             source_id = st.selectbox("Source", list(by_id), key="run", format_func=lambda i: labels.get(i, i), label_visibility="collapsed", width=420)

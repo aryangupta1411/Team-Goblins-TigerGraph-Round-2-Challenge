@@ -312,6 +312,7 @@ def _confirm_launch(cases: list[str], backend: str, run_id: str, resume: bool, c
             return
         st.session_state[JOB_KEY] = {"run": run_id, "cases": list(cases), "backend": backend, "pid": res["pid"], "started": time.time(),
                                      "cmd": res["cmd"], "log": res["log"], "lock": res["lock"]}
+        st.session_state[common.FOLLOW_KEY] = (run_id, cases[0] if cases else None)  # Overview, Case file, Graph switch to it
         _close_dialog()
         st.rerun()
 

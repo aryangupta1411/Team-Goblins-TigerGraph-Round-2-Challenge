@@ -316,6 +316,10 @@ def handover(case_id: str, path=None, answer: dict | None = None) -> dict:
         nxt = "Decide " + ", ".join(f"#{r['id']} {r['action']} ({r['route']})" for r in pending) + " on the Approvals page."
     elif requests and not replied:
         nxt = "Wait for the customer reply to " + ", ".join(str(r.get("type", "request")) for r in requests) + ", then record it here."
+    elif unqueued := [x for x in (a.get("next_best_actions") or {}).get("final") or []
+                      if isinstance(x, dict) and x.get("route") in ("L1", "L2") and x.get("action") not in {r["action"] for r in aps}]:
+        nxt = ("Not queued on this machine: " + ", ".join(f"{x['action']} ({x['route']})" for x in unqueued)
+               + " were recommended by this run, but no approval exists for them here. Run the case live to queue them.")
     else:
         nxt = "Close the case: every approval is decided."
     return {
